@@ -55,6 +55,7 @@ public class TitrationSimulator {
         System.out.println("--------------------------------");
 
         double acidMoles = calculateMoles(acidConcentration, acidVolume);
+        String runName = "Strong Acid + Strong Base - " + UUID.randomUUID();
 
         // Checks if the titration is acidic, basic, or neutral after each stepsize.
         for (double baseVolume = 0; baseVolume <= maxBaseVolume; baseVolume += stepSize) {
@@ -94,16 +95,16 @@ public class TitrationSimulator {
 
             dataPoints.add(new ExperimentData.DataPoint(baseVolume, pH));
 
-            SqlManager.insertData("Strong Acid + Strong Base", baseVolume, pH);
+            SqlManager.insertData(runName, baseVolume, pH);
 
         }
 
         // Save experiment to JSON file
-        ExperimentData.Experiment experiment = new ExperimentData.Experiment("Strong Acid + Strong Base", dataPoints);
+        ExperimentData.Experiment experiment = new ExperimentData.Experiment(runName, dataPoints);
         ExperimentData.saveExperiment(experiment);
         System.out.println("\nSaved experiment successfully!");
         System.out.println("\nAll stored experiments:");
-        for (ExperimentData.Experiment e : ExperimentData.loadAll()) {
+        for (ExperimentData.Experiment e: ExperimentData.loadAll()) {
             System.out.println("- " + e.name + " (" + e.data.size() + " points)");
         }
 
