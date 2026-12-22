@@ -60,20 +60,21 @@ public class TitrationSimulator {
         for (double baseVolume = 0; baseVolume <= maxBaseVolume; baseVolume += stepSize) {
             baseMoles = calculateMoles(baseConcentration, baseVolume);
 
-            if (baseMoles < acidMoles) {
-                region = "Acidic";
-                excessHydrogenIons = (acidMoles - baseMoles) / ((acidVolume + baseVolume) / 1000);
-                pH = - Math.log10(excessHydrogenIons);
-            } else if (baseMoles == acidMoles) {
+            double tolerance = 1e-9 * Math.max(acidMoles, baseMoles);
+            double totalVolume = (acidVolume + baseVolume) / 1000.0;
+            
+            if (Math.abs(baseMoles - acidMoles) <= tolerance) {
                 region = "Neutral point";
                 pH = 7.0;
+            } else if (baseMoles < acidMoles) {
+                region = "Acidic";
+                excessHydrogenIons = (acidMoles - baseMoles) / totalVolume;
+                pH = -Math.log10(excessHydrogenIons);
             } else {
                 region = "Basic";
-                excessOH = (baseMoles - acidMoles) / ((acidVolume + baseVolume) / 1000);
-                excessOH = (Math.pow(10, -14) / excessOH);
-                pH = -Math.log10(excessOH);
+                excessOH = (baseMoles - acidMoles) / totalVolume;
+                pH = 14 + Math.log10(excessOH);
             }
-
             // Clamping pH values within 0 - 14 pH scale range
             if (pH < 0.0) {
                 pH = 0;
